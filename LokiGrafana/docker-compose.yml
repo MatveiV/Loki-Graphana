@@ -1,0 +1,39 @@
+version: "3.8"
+
+networks:
+  loki_net:
+
+services:
+  loki:
+    image: grafana/loki:2.9.4
+    container_name: loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki-config.yaml:/etc/loki/local-config.yaml
+      - loki_data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - loki_net
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana-datasource.json:/etc/grafana/provisioning/datasources/loki.json
+    depends_on:
+      - loki
+    networks:
+      - loki_net
+    restart: unless-stopped
+
+volumes:
+  loki_data:
+  grafana_data:
